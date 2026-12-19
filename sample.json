@@ -1,0 +1,8 @@
+[
+  {"user":"demo-17","at":"2026-03-02T11:00:00Z","result":"failed"},
+  {"user":"demo-21","at":"2026-03-02T11:01:00Z","result":"failed"},
+  {"user":"demo-17","at":"2026-03-02T11:01:02Z","result":"failed"},
+  {"user":"demo-21","at":"2026-03-02T11:01:03Z","result":"success"},
+  {"user":"demo-17","at":"2026-03-02T11:02:05Z","result":"failed"},
+  {"user":"demo-17","at":"2026-03-02T11:04:51Z","result":"failed"}
+]

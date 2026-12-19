@@ -1,0 +1,16 @@
+queue,text
+Identity,account locked after failed login attempts
+Identity,reset password for account login
+Identity,access denied on sign in
+Identity,unusual login failures for user
+Identity,authentication failed on my account
+Connectivity,wifi network connection drops
+Connectivity,remote vpn connection timeout
+Connectivity,office router has no internet
+Connectivity,network is slow and disconnects
+Connectivity,cannot connect to vpn gateway
+Devices,laptop screen is flickering
+Devices,keyboard and mouse stopped working
+Devices,printer is out of paper
+Devices,broken laptop battery
+Devices,display monitor screen went black

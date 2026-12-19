@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelLog | Ticket queue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d44;background:#f2f5f8;font:15px/1.5 system-ui,sans-serif}
+header{background:#152c46;color:white}header div, main{max-width:1000px;margin:auto;padding:20px 24px}
+header div,.row,form,article{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header b{font-size:21px;letter-spacing:-.7px}header a{color:#a7dcff}h1{letter-spacing:-1px;margin:0;font-size:32px}
+main{margin:24px auto}section,article{background:white;padding:20px;border:1px solid #d7e1eb;border-radius:12px;margin-top:12px}
+button,input{font:inherit;padding:10px 14px;border-radius:7px}button{border:none;background:#175ec2;color:white;font-weight:600;cursor:pointer}
+button:hover{background:#104683}button:disabled{opacity:.55}
+input{flex:1;min-width:0;border:1px solid #b8c5d2}small,p{color:#52667b}label{display:block;font-weight:650;margin-bottom:8px}
+article div{flex:1;overflow-wrap:anywhere}article b{display:block}article button{background:#e6f0ff;color:#124b9c}article button:hover{background:#cfe4ff}
+span{display:inline-block;font-size:13px;padding:5px 10px;border-radius:6px;color:#80510a;background:#fff0d8}span.done{background:#d3f2eb;color:#115349}
+@media(max-width:620px){.row,article,form{flex-wrap:wrap}article div,input{flex-basis:100%}main{margin:0 auto}}
+</style>
+<header><div><b>SentinelLog</b><a href="/docs">API documentation ↗</a></div></header>
+<main><div class="row"><h1>Ticket queue</h1><button id="demo">Import sample log</button></div>
+<p>Local demo using fictional accounts. Four login failures within five minutes trigger a review.</p>
+<section><label for="subject">New support request</label><form><input id="subject" minlength="3" maxlength="160" required placeholder="e.g. My VPN connection keeps dropping"><button>Route ticket</button></form></section>
+<p role="status" id="notice"></p><div id="list"></div></main>
+<script>
+const el = id => document.getElementById(id);
+async function api(url,body) {
+  const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const response=await fetch(url,options);
+  if (!response.ok) throw new Error(response.status===409?'Someone updated this ticket.':'Check the request and try again.');
+  return response.json();
+}
+async function refresh(){
+  const rows=await api('/tickets');
+  el('list').replaceChildren();
+  if (!rows.length) el('list').textContent='No tickets yet. Import the sample log or enter a request.';
+  for(const t of rows){
+    const article=document.createElement('article');
+    article.innerHTML='<div><small></small><b></b></div><span></span>';
+    article.querySelector('small').textContent='#'+t.id+'  /  Suggested queue · '+t.queue;
+    article.querySelector('b').textContent=t.title;
+    const badge=article.querySelector('span'); badge.textContent=t.state;
+    if(t.state==='Resolved') badge.className='done';
+    else {
+      const button=document.createElement('button');
+      button.textContent=t.state==='Open'?'Start review':'Resolve';
+      button.onclick=()=>act(async()=>{await api('/tickets/'+t.id+'/advance?state='+encodeURIComponent(t.state),{});return 'Ticket updated.'});
+      article.append(button);
+    }
+    el('list').append(article);
+  }
+}
+async function act(work){
+  try{el('notice').textContent=await work()}catch(e){el('notice').textContent=e.message}
+  try{await refresh()}catch(e){el('notice').textContent='Cannot reach the local API.'}
+}
+el('demo').onclick=()=>act(async()=>{const res=await api('/events',await api('/sample'));return res.created?'One alert opened.':'Sample alert already imported.'});
+document.querySelector('form').onsubmit=e=>{e.preventDefault();act(async()=>{await api('/tickets',{title:el('subject').value});el('subject').value='';return 'Ticket routed.'})};
+act(async()=>'');
+</script></html>
